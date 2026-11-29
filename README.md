@@ -1,70 +1,109 @@
-# Getting Started with Create React App
+# 🩸 BloodConnect — Blood Donation & Donor Coordination Portal
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+> **Project 33 | Assigned to: Nilesh Rathore | Technology: React.js | Scope: Frontend Only**
 
-## Available Scripts
+A fully responsive React.js frontend for a **Blood Donation & Donor Coordination Portal** with 5 complete modules, mock data, localStorage, Recharts visualizations, and rule-based AI insights.
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## 🚀 Live Demo
+> Hosted on Netlify — [Link to be added after deployment]
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+---
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## 📋 5 Development Tasks Completed
 
-### `npm test`
+| Task | Description | Page |
+|------|-------------|------|
+| ✅ Task 1 | Home & Discovery Interface | `/` |
+| ✅ Task 2 | Directory & Filtering Interface | `/directory` |
+| ✅ Task 3 | Details & Management Interface | `/requests` |
+| ✅ Task 4 | Workflow & Tracking Interface | `/campaigns` |
+| ✅ Task 5 | AI — Behavior / Data Insights | `/insights` |
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+## 🗂️ Pages & Routes
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+| Page | URL | Description |
+|------|-----|-------------|
+| 🏠 Donation Home | `/` | Awareness homepage with eligibility, blood compatibility chart, upcoming camps |
+| 📋 Donor Directory | `/directory` | Filter donors by blood group, city, availability |
+| 🩸 Blood Requests | `/requests` | Donor profile form + urgent blood requests |
+| 📅 Campaigns & Appointments | `/campaigns` | Register for camps, track appointments & history |
+| 🤖 AI Donation Insights | `/insights` | Charts, trends, city analytics, AI-suggested campaigns |
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 🛠️ Tech Stack
 
-### `npm run eject`
+- **React.js** — Frontend framework
+- **React Router DOM** — Client-side routing
+- **Recharts** — Interactive charts for AI insights
+- **CSS3** — Custom dark theme with glassmorphism
+- **localStorage** — Donor profile & registration persistence
+- **Mock JSON** — Simulated data (no backend required)
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+---
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## 🚦 Getting Started
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+# 1. Clone the repository
+git clone https://github.com/nileshrathore22/blood-donation-portal.git
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+# 2. Navigate to project
+cd blood-donation-portal
 
-## Learn More
+# 3. Install dependencies
+npm install
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+# 4. Start development server
+npm start
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Open **http://localhost:3000** in your browser.
 
-### Code Splitting
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## 🌐 URL Guide
 
-### Analyzing the Bundle Size
+| URL | What you'll see |
+|-----|-----------------|
+| `http://localhost:3000/` | Home page — Hero, Eligibility, Blood Compatibility |
+| `http://localhost:3000/directory` | Donor Directory with filters |
+| `http://localhost:3000/requests` | Blood Requests + Donor Profile Form |
+| `http://localhost:3000/campaigns` | Donation Camps + Registration Flow |
+| `http://localhost:3000/insights` | AI Analytics Dashboard |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+---
 
-### Making a Progressive Web App
+## 🎯 Functional Requirements Met
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+- [x] Create a sample donor profile (localStorage)
+- [x] Filter donors by group and city
+- [x] Submit a blood/demonstration request
+- [x] Register for a donation campaign
+- [x] View donation trends and insights (Recharts)
 
-### Advanced Configuration
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## 🤖 AI Features (Rule-based)
 
-### Deployment
+- Frequently requested blood groups (BarChart)
+- Donor availability trends (LineChart)
+- Popular donation locations (Horizontal BarChart)
+- Campaign participation patterns (Grouped BarChart)
+- Suggested donation campaigns (AI recommendations)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+---
 
-### `npm run build` fails to minify
+## 📦 Build for Production
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```bash
+npm run build
+```
+
+---
+
+*Built with ❤️ for humanity | Project 33 — MERN Stack Assignment*
