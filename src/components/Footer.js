@@ -12,9 +12,9 @@ export default function Footer() {
             <div className="footer-logo">🩸 <span>BloodConnect</span></div>
             <p>Connecting donors with those in need. Every drop counts — save a life today.</p>
             <div className="footer-socials">
-              <a href="#" aria-label="Twitter">𝕏</a>
-              <a href="#" aria-label="Facebook">f</a>
-              <a href="#" aria-label="Instagram">📸</a>
+              <button className="footer-social-btn" aria-label="Twitter">𝕏</button>
+              <button className="footer-social-btn" aria-label="Facebook">f</button>
+              <button className="footer-social-btn" aria-label="Instagram">📸</button>
             </div>
           </div>
 

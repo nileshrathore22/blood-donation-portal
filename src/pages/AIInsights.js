@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid,
-  Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, Radar, PolarGrid, PolarAngleAxis
+  Tooltip, Legend, ResponsiveContainer
 } from 'recharts';
 import { aiInsights } from '../data/mockData';
 import './AIInsights.css';
 
-const COLORS = ['#e63946','#ff6b81','#ff8c42','#f4a261','#e76f51','#2ec4b6','#3b82f6','#8b5cf6'];
+
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload?.length) {
