@@ -1,6 +1,4 @@
-# 🩸 BloodConnect — Blood Donation & Donor Coordination Portal
-
-> **Project 33 | Assigned to: Nilesh Rathore | Technology: React.js | Scope: Frontend Only**
+# 🩸 BloodConnect — Blood Donation & Donor Coordination 
 
 A fully responsive React.js frontend for a **Blood Donation & Donor Coordination Portal** with 5 complete modules, mock data, localStorage, Recharts visualizations, and rule-based AI insights.
 
