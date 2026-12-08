@@ -1,68 +1,109 @@
-/* ── AI Insights ── */
-.ai-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; gap: 32px; flex-wrap: wrap; }
-.ai-label { display: inline-flex; align-items: center; gap: 8px; background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.3); border-radius: 999px; padding: 6px 16px; font-size: 0.82rem; font-weight: 600; color: #a78bfa; margin-bottom: 12px; }
-.ai-score-card { background: rgba(230,57,70,0.08); border: 1px solid rgba(230,57,70,0.2); border-radius: 16px; padding: 24px; min-width: 200px; text-align: center; }
-.ai-score { font-family: 'Outfit',sans-serif; font-size: 3rem; font-weight: 900; background: linear-gradient(135deg,#e63946,#ff6b81); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-.ai-score-label { font-weight: 700; margin-bottom: 8px; }
+.ai-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
 
-/* KPIs */
-.ai-kpi-card { text-align: center; }
-.kpi-icon { font-size: 2rem; margin-bottom: 8px; }
-.kpi-value { font-family: 'Outfit',sans-serif; font-size: 1.8rem; font-weight: 800; color: #e63946; }
-.kpi-label { font-weight: 600; font-size: 0.88rem; margin: 4px 0; }
-.kpi-sub { font-size: 0.78rem; color: #9898b0; }
+.ai-score-card {
+  min-width: 270px;
+  padding: 20px 22px;
+}
 
-/* Section Nav */
-.ai-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; padding: 4px; background: rgba(255,255,255,0.02); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
-.ai-nav-btn { padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: #9898b0; background: none; transition: all 0.2s; }
-.ai-nav-btn:hover { color: #f0f0f5; background: rgba(255,255,255,0.05); }
-.ai-nav-btn.active { background: rgba(230,57,70,0.15); color: #e63946; }
+.ai-score-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-/* Chart */
-.ai-section { }
-.chart-card { margin-bottom: 0; }
+.ai-score {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+}
 
-/* Demand obs */
-.demand-insights { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.obs-card { display: flex; gap: 16px; align-items: flex-start; }
-.obs-blood { min-width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg,#e63946,#c1121f); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.82rem; color: #fff; flex-shrink: 0; }
+.ai-score-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-pink);
+  margin-top: 6px;
+}
 
-/* Trend */
-.trend-insight-card { display: flex; gap: 16px; align-items: flex-start; }
+.kpi-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #fff;
+}
 
-/* City */
-.city-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
-.city-stat-card { }
-.city-stat-name { font-family: 'Outfit',sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; }
-.city-stat-row { display: flex; justify-content: space-between; }
-.city-stat-row div { text-align: center; display: flex; flex-direction: column; gap: 4px; }
-.city-stat-row span { font-size: 0.72rem; color: #9898b0; text-transform: uppercase; letter-spacing: 0.05em; }
-.city-stat-row strong { font-size: 1.1rem; font-weight: 700; }
+.kpi-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
 
-/* Findings */
-.campaign-findings { display: flex; flex-direction: column; gap: 12px; }
-.finding-item { padding: 12px 16px; background: rgba(255,255,255,0.02); border-radius: 8px; border-left: 3px solid #e63946; font-size: 0.9rem; color: #9898b0; }
+.kpi-sub {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
 
-/* Suggested */
-.ai-suggest-header { display: flex; gap: 20px; align-items: flex-start; }
-.ai-brain { font-size: 3rem; }
-.suggested-list { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; }
-.suggested-card { }
-.suggested-priority { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.suggested-blood-badge { background: rgba(230,57,70,0.1); border: 1px solid rgba(230,57,70,0.3); padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; color: #e63946; }
-.suggested-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
-.suggested-meta { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: #9898b0; margin-bottom: 12px; }
-.suggested-ai-label { font-size: 0.75rem; color: #a78bfa; font-weight: 600; }
+.ai-tooltip {
+  background: rgba(11, 13, 21, 0.96);
+  border: 1px solid var(--border-red);
+  border-radius: 10px;
+  padding: 10px 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+}
+.ai-tooltip-title {
+  color: #fff;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
 
-.ai-disclaimer { border-left: 3px solid #eab308 !important; }
-.ai-disclaimer strong { display: block; margin-bottom: 8px; color: #eab308; }
-.ai-disclaimer p { font-size: 0.88rem; color: #9898b0; line-height: 1.6; }
+.chart-card {
+  margin-bottom: 24px;
+}
 
-@media (max-width: 1024px) { .city-cards { grid-template-columns: repeat(2,1fr); } }
-@media (max-width: 768px) {
-  .ai-header { flex-direction: column; }
-  .demand-insights, .suggested-list { grid-template-columns: 1fr; }
-  .city-cards { grid-template-columns: 1fr; }
-  .ai-nav { gap: 4px; }
-  .ai-nav-btn { font-size: 0.78rem; padding: 8px 10px; }
+.obs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.obs-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.obs-blood {
+  min-width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+  font-size: 1.15rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sim-controls {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.sim-controls .form-group {
+  min-width: 180px;
+  flex: 1;
+}
+
+@media (max-width: 760px) {
+  .obs-grid { grid-template-columns: 1fr; }
 }

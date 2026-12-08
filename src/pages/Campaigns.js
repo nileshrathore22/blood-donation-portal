@@ -1,247 +1,307 @@
-import React, { useState, useEffect } from 'react';
-import { camps, bloodTypes } from '../data/mockData';
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  ArrowLeft,
+  Building2,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  Droplet,
+  History,
+  Loader2,
+  MapPin,
+} from 'lucide-react';
+import api from '../services/api';
+import { bloodTypes as fallbackGroups } from '../data/mockData';
 import './Campaigns.css';
 
-const REG_KEY = 'bdp_registrations';
-const HIST_KEY = 'bdp_history';
-
 export default function Campaigns() {
-  const [step, setStep]           = useState('list'); // list | form | confirm | history
+  const [step, setStep] = useState('list'); // list | form | confirm | history
+  const [camps, setCamps] = useState([]);
+  const [registrations, setRegistrations] = useState([]);
   const [selectedCamp, setSelectedCamp] = useState(null);
-  const [form, setForm]           = useState({ name:'', phone:'', bloodGroup:'', date:'' });
-  const [registrations, setRegistrations] = useState(() => JSON.parse(localStorage.getItem(REG_KEY) || '[]'));
-  const [history, setHistory]     = useState(() => JSON.parse(localStorage.getItem(HIST_KEY) || '[]'));
-  const [toast, setToast]         = useState('');
+  const [bloodTypes, setBloodTypes] = useState(fallbackGroups);
   const [filterCity, setFilterCity] = useState('All');
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [lastBooking, setLastBooking] = useState(null);
+  const [toast, setToast] = useState('');
+  const [form, setForm] = useState({ name: '', email: '', phone: '', bloodGroup: 'O+', date: '' });
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 4000);
+  };
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [campRes, regRes] = await Promise.all([
+        api.getCampaigns(),
+        api.getCampaignRegistrations(),
+      ]);
+      setCamps(campRes.campaigns || []);
+      setRegistrations(regRes.registrations || []);
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    if (toast) { const t = setTimeout(() => setToast(''), 4000); return () => clearTimeout(t); }
-  }, [toast]);
+    loadData();
+    api.getFormConfig().then((cfg) => {
+      if (cfg.bloodTypes) setBloodTypes(cfg.bloodTypes);
+    }).catch(() => {});
+  }, [loadData]);
 
-  const campCities = ['All', ...new Set(camps.map(c => c.city))];
-  const filtered = camps.filter(c => filterCity === 'All' || c.city === filterCity);
+  const campCities = ['All', ...new Set(camps.map((c) => c.city))];
+  const filtered = camps.filter((c) => filterCity === 'All' || c.city === filterCity);
 
-  const startRegister = (camp) => { setSelectedCamp(camp); setStep('form'); window.scrollTo(0, 0); };
+  const startRegister = (camp) => {
+    setSelectedCamp(camp);
+    setForm((prev) => ({ ...prev, date: camp.date }));
+    setStep('form');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-  const submitReg = (e) => {
+  const submitReg = async (e) => {
     e.preventDefault();
-    const reg = { ...form, campId: selectedCamp.id, campName: selectedCamp.name, city: selectedCamp.city, registeredAt: new Date().toISOString(), id: Date.now() };
-    const newRegs = [...registrations, reg];
-    setRegistrations(newRegs);
-    localStorage.setItem(REG_KEY, JSON.stringify(newRegs));
-    setStep('confirm');
-    setToast(`✅ Successfully registered for ${selectedCamp.name}!`);
+    setSubmitting(true);
+    try {
+      const res = await api.registerCampaign(selectedCamp._id, form);
+      setLastBooking(res);
+      setStep('confirm');
+      showToast(
+        res.emailStatus?.userEmail?.sent
+          ? `Registered for ${selectedCamp.name} & SMTP pass sent!`
+          : `Appointment saved to MongoDB for ${selectedCamp.name}!`
+      );
+      loadData();
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const moveToHistory = (reg) => {
-    const attended = [...history, { ...reg, attended: true, units: 1 }];
-    const remaining = registrations.filter(r => r.id !== reg.id);
-    setHistory(attended); setRegistrations(remaining);
-    localStorage.setItem(HIST_KEY, JSON.stringify(attended));
-    localStorage.setItem(REG_KEY, JSON.stringify(remaining));
-    setToast('🎉 Marked as attended! Great contribution!');
+  const markAttended = async (regId) => {
+    try {
+      await api.markRegistrationAttended(regId);
+      showToast('Marked as Attended in MongoDB!');
+      loadData();
+    } catch (err) {
+      showToast(err.message);
+    }
   };
 
-  const pct = (camp) => Math.round((camp.registered / camp.slots) * 100);
+  const pct = (camp) => Math.round((camp.registered / Math.max(camp.slots, 1)) * 100);
+  const confirmedList = registrations.filter((r) => r.status === 'Confirmed');
+  const attendedList = registrations.filter((r) => r.status === 'Attended');
 
   return (
-    <div className="page-wrapper" style={{ paddingTop: 110 }}>
+    <div className="page-wrapper">
       {toast && <div className="toast">{toast}</div>}
       <div className="container">
-
-        {/* Header */}
         <div className="camp-page-header">
           <div>
-            <h1 className="heading-lg">Campaigns & <span className="text-gradient">Appointments</span></h1>
+            <div className="eyebrow">MongoDB Camp Slots • SMTP Appointment Pass</div>
+            <h1 className="heading-lg">Campaigns &amp; <span className="text-gradient">Appointments</span></h1>
             <div className="divider" />
-            <p className="text-muted">Register for donation camps, track your appointments, and view participation history.</p>
+            <p className="text-muted">Book donation camp slots persisted in MongoDB and track participation history.</p>
           </div>
-          <div className="camp-nav-tabs">
-            <button className={`tab ${step === 'list' || step === 'form' || step === 'confirm' ? 'active' : ''}`} onClick={() => setStep('list')}>📅 Camps</button>
-            <button className={`tab ${step === 'history' ? 'active' : ''}`} onClick={() => setStep('history')}>📊 My History</button>
+
+          <div className="tabs" style={{ marginBottom: 0 }}>
+            <button className={`tab ${step !== 'history' ? 'active' : ''}`} onClick={() => setStep('list')}>
+              <CalendarDays size={15} />
+              <span>Active Camps ({camps.length})</span>
+            </button>
+            <button className={`tab ${step === 'history' ? 'active' : ''}`} onClick={() => setStep('history')}>
+              <History size={15} />
+              <span>My Bookings ({registrations.length})</span>
+            </button>
           </div>
         </div>
 
-        {/* ── CAMP LIST ── */}
-        {(step === 'list') && (
+        {step === 'list' && (
           <>
-            {/* City Filter */}
-            <div className="glass-card city-filter-row" style={{marginBottom:32}}>
+            <div className="glass-card city-filter-row">
               <span className="form-label">Filter by City:</span>
-              {campCities.map(c => (
-                <button key={c} className={`btn btn-sm ${filterCity === c ? 'btn-primary' : 'btn-ghost'}`}
-                  onClick={() => setFilterCity(c)}>{c}</button>
+              {campCities.map((c) => (
+                <button
+                  key={c}
+                  className={`btn btn-sm ${filterCity === c ? 'btn-primary' : 'btn-ghost'}`}
+                  onClick={() => setFilterCity(c)}
+                >
+                  {c}
+                </button>
               ))}
             </div>
 
-            <div className="camps-list">
-              {filtered.map((camp, i) => (
-                <div key={camp.id} className="card camp-detail-card fade-in-up" style={{ animationDelay: `${i * 0.1}s` }}>
-                  <div className="camp-info">
+            {loading ? (
+              <div style={{ display: 'grid', gap: 16 }}>
+                {[1, 2, 3].map((n) => <div key={n} className="skeleton" style={{ height: 180 }} />)}
+              </div>
+            ) : (
+              <div className="camps-list">
+                {filtered.map((camp, i) => (
+                  <div key={camp._id} className="card camp-detail-card fade-in-up" style={{ animationDelay: `${i * 0.05}s` }}>
                     <div className="camp-top">
                       <div>
-                        <div style={{display:'flex',gap:8,marginBottom:8}}>
+                        <div className="camp-badges">
                           <span className="badge badge-red">{camp.city}</span>
-                          <span className="badge badge-blue">📅 {new Date(camp.date).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span>
+                          <span className="badge badge-blue mono">{camp.date}</span>
                         </div>
-                        <h2 className="heading-md camp-title">{camp.name}</h2>
-                        <p className="camp-org-name">🏥 {camp.organization}</p>
+                        <h2 className="heading-md">{camp.name}</h2>
+                        <p className="camp-org-name"><Building2 size={14} /> {camp.organization}</p>
                       </div>
-                      <div className="camp-slots-box">
-                        <div className="slots-circle" style={{'--pct': pct(camp)}}>
-                          <span>{pct(camp)}%</span>
-                        </div>
-                        <span className="text-muted" style={{fontSize:'0.78rem'}}>Slots Filled</span>
+                      <div className="camp-slots-pill">
+                        <span className="mono">{pct(camp)}%</span>
+                        <small>{camp.registered}/{camp.slots} booked</small>
                       </div>
                     </div>
-                    <p className="camp-desc text-muted">{camp.description}</p>
+
+                    <p className="text-muted" style={{ fontSize: '0.9rem', marginBottom: 14 }}>{camp.description}</p>
+
                     <div className="camp-details-row">
-                      <span>📍 {camp.location}</span>
-                      <span>⏰ {camp.time}</span>
-                      <span>🧑‍🤝‍🧑 {camp.slots - camp.registered} slots left</span>
+                      <span><MapPin size={14} /> {camp.location}</span>
+                      <span><Clock size={14} /> {camp.time}</span>
                     </div>
-                    <div className="camp-blood-needed">
-                      <span className="form-label">Blood groups needed:</span>
-                      {camp.bloodNeeded.map(g => <span key={g} className="blood-chip" style={{width:'auto',padding:'4px 12px',borderRadius:'6px'}}>{g}</span>)}
-                    </div>
-                    <div className="progress-bar" style={{marginTop:12}}>
-                      <div className="progress-fill" style={{width:`${pct(camp)}%`}} />
+
+                    <div className="camp-bottom-row">
+                      <div className="camp-needed">
+                        <span className="form-label" style={{ marginRight: 6 }}>Priority Groups:</span>
+                        {(camp.bloodNeeded || []).map((g) => (
+                          <span key={g} className="blood-chip chip-sm">{g}</span>
+                        ))}
+                      </div>
+                      <button className="btn btn-primary" onClick={() => startRegister(camp)}>
+                        <Droplet size={15} />
+                        <span>Reserve Appointment</span>
+                      </button>
                     </div>
                   </div>
-                  <button className="btn btn-primary register-btn" onClick={() => startRegister(camp)}
-                    disabled={camp.registered >= camp.slots}>
-                    {camp.registered >= camp.slots ? '⛔ Fully Booked' : '✅ Register Now →'}
-                  </button>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </>
         )}
 
-        {/* ── REGISTRATION FORM ── */}
         {step === 'form' && selectedCamp && (
-          <div className="reg-flow fade-in-up">
-            <button className="btn btn-ghost btn-sm" onClick={() => setStep('list')} style={{marginBottom:24}}>← Back to Camps</button>
-            <div className="glass-card reg-form-card">
-              <div className="reg-camp-banner">
-                <div>
-                  <h2 className="heading-md">{selectedCamp.name}</h2>
-                  <p className="text-muted">📍 {selectedCamp.location} &nbsp;|&nbsp; ⏰ {selectedCamp.time}</p>
-                  <p className="text-muted">📅 {new Date(selectedCamp.date).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
-                </div>
-                <span className="badge badge-red">{selectedCamp.city}</span>
-              </div>
+          <div className="glass-card camp-form-card fade-in-up">
+            <button className="btn btn-ghost btn-sm" onClick={() => setStep('list')} style={{ marginBottom: 18 }}>
+              <ArrowLeft size={14} /> Back to Camps
+            </button>
+            <h2 className="heading-md">Register for {selectedCamp.name}</h2>
+            <p className="text-muted" style={{ marginBottom: 22 }}>
+              {selectedCamp.location} • {selectedCamp.date} ({selectedCamp.time})
+            </p>
 
-              <form onSubmit={submitReg} className="reg-form">
-                <div className="grid-2">
-                  <div className="form-group">
-                    <label className="form-label">Full Name *</label>
-                    <input id="reg-name" required className="form-control" placeholder="Your full name"
-                      value={form.name} onChange={e => setForm({...form, name: e.target.value})} />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Phone Number *</label>
-                    <input id="reg-phone" required className="form-control" placeholder="10-digit number"
-                      value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Blood Group *</label>
-                    <select id="reg-blood-group" required className="form-control"
-                      value={form.bloodGroup} onChange={e => setForm({...form, bloodGroup: e.target.value})}>
-                      <option value="">Select Blood Group</option>
-                      {bloodTypes.map(g => <option key={g}>{g}</option>)}
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Preferred Slot Date</label>
-                    <input id="reg-date" type="date" className="form-control" min={selectedCamp.date} max={selectedCamp.date}
-                      value={form.date || selectedCamp.date} onChange={e => setForm({...form, date: e.target.value})} />
-                  </div>
-                </div>
-                <div className="reg-submit-row">
-                  <button type="button" className="btn btn-ghost" onClick={() => setStep('list')}>Cancel</button>
-                  <button id="submit-registration" type="submit" className="btn btn-primary btn-lg">Confirm Registration 🩸</button>
-                </div>
-              </form>
+            <form onSubmit={submitReg} className="grid-2">
+              <div className="form-group">
+                <label className="form-label">Full Name *</label>
+                <input required className="form-control" placeholder="Your full name" value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Email (for SMTP Pass)</label>
+                <input type="email" className="form-control" placeholder="you@example.com" value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Phone Number *</label>
+                <input required className="form-control" placeholder="10-digit mobile" value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Blood Group *</label>
+                <select className="form-control" value={form.bloodGroup}
+                  onChange={(e) => setForm({ ...form, bloodGroup: e.target.value })}>
+                  {bloodTypes.map((g) => <option key={g} value={g}>{g}</option>)}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Appointment Date *</label>
+                <input required type="date" className="form-control" value={form.date}
+                  onChange={(e) => setForm({ ...form, date: e.target.value })} />
+              </div>
+              <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+                <button type="submit" className="btn btn-primary btn-lg" disabled={submitting}>
+                  {submitting ? <><Loader2 size={17} className="spin" /> <span>Confirming...</span></> : 'Confirm Slot & Send SMTP Pass'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {step === 'confirm' && lastBooking && (
+          <div className="glass-card camp-confirm-card fade-in-up">
+            <div className="confirm-badge-icon"><CheckCircle2 size={32} /></div>
+            <h2 className="heading-lg">Appointment Confirmed!</h2>
+            <p className="text-muted">
+              Booked for <strong>{lastBooking.registration?.name}</strong> at <strong>{lastBooking.registration?.campName}</strong>.
+            </p>
+            <div className="confirm-details-box">
+              <div><span>Booking ID</span><strong className="mono">{lastBooking.registration?._id}</strong></div>
+              <div><span>Blood Group</span><strong className="mono">{lastBooking.registration?.bloodGroup}</strong></div>
+              <div><span>Date</span><strong className="mono">{lastBooking.registration?.date}</strong></div>
+              <div><span>SMTP Pass</span><strong>{lastBooking.emailStatus?.userEmail?.sent ? 'Sent via Email' : 'Logged in MongoDB'}</strong></div>
+            </div>
+            <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 22 }}>
+              <button className="btn btn-primary" onClick={() => setStep('history')}>View My Bookings</button>
+              <button className="btn btn-ghost" onClick={() => setStep('list')}>Browse More Camps</button>
             </div>
           </div>
         )}
 
-        {/* ── CONFIRMATION ── */}
-        {step === 'confirm' && selectedCamp && (
-          <div className="confirm-screen fade-in-up">
-            <div className="card confirm-card">
-              <div className="confirm-icon">🎉</div>
-              <h2 className="heading-lg">Registration <span className="text-gradient">Confirmed!</span></h2>
-              <p className="text-muted">You have successfully registered for <strong>{selectedCamp.name}</strong></p>
-              <div className="confirm-details">
-                <div className="confirm-row"><span>📅 Date</span><strong>{new Date(selectedCamp.date).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</strong></div>
-                <div className="confirm-row"><span>⏰ Time</span><strong>{selectedCamp.time}</strong></div>
-                <div className="confirm-row"><span>📍 Location</span><strong>{selectedCamp.location}</strong></div>
-                <div className="confirm-row"><span>🏥 Organizer</span><strong>{selectedCamp.organization}</strong></div>
-                <div className="confirm-row"><span>👤 Registered as</span><strong>{form.name}</strong></div>
-                <div className="confirm-row"><span>🩸 Blood Group</span><strong>{form.bloodGroup}</strong></div>
-              </div>
-              <div className="confirm-reminder">
-                <span>⏰</span>
-                <p>Reminder: Please stay hydrated and have a light meal before donating. Bring a valid ID proof.</p>
-              </div>
-              <div style={{display:'flex',gap:12,justifyContent:'center',marginTop:24,flexWrap:'wrap'}}>
-                <button className="btn btn-outline" onClick={() => setStep('list')}>← View More Camps</button>
-                <button className="btn btn-primary" onClick={() => setStep('history')}>📊 My History →</button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── HISTORY ── */}
         {step === 'history' && (
-          <div className="fade-in-up">
-            {/* Upcoming Registrations */}
-            <h2 className="heading-md" style={{marginBottom:16}}>📅 Upcoming Registrations <span className="badge badge-blue" style={{marginLeft:8}}>{registrations.length}</span></h2>
-            {registrations.length === 0 ? (
-              <div className="glass-card empty-state">
-                <span style={{fontSize:'2.5rem'}}>📭</span>
-                <p>No upcoming registrations yet. <button className="btn btn-outline btn-sm" onClick={() => setStep('list')}>Register for a camp</button></p>
-              </div>
-            ) : (
-              <div className="history-list" style={{marginBottom:40}}>
-                {registrations.map(r => (
-                  <div key={r.id} className="card history-card">
-                    <div className="history-left">
-                      <span className="badge badge-yellow">⏳ Upcoming</span>
-                      <h3>{r.campName}</h3>
-                      <p className="text-muted">📍 {r.city} &nbsp;|&nbsp; 👤 {r.name} &nbsp;|&nbsp; 🩸 {r.bloodGroup}</p>
-                      <p className="text-muted" style={{fontSize:'0.8rem'}}>Registered: {new Date(r.registeredAt).toLocaleString('en-IN')}</p>
+          <div className="fade-in-up" style={{ display: 'grid', gap: 28 }}>
+            <div>
+              <h2 className="heading-md" style={{ marginBottom: 14 }}>Upcoming Appointments ({confirmedList.length})</h2>
+              {confirmedList.length === 0 ? (
+                <div className="glass-card text-muted">No active appointments yet. Book a camp to get started.</div>
+              ) : (
+                <div className="history-grid">
+                  {confirmedList.map((r) => (
+                    <div key={r._id} className="card history-card">
+                      <div className="camp-badges">
+                        <span className="badge badge-blue">{r.status}</span>
+                        <span className="badge badge-red mono">{r.bloodGroup}</span>
+                      </div>
+                      <h3 className="heading-sm">{r.campName}</h3>
+                      <p className="text-muted" style={{ fontSize: '0.85rem', margin: '6px 0 14px' }}>
+                        {r.name} • {r.city} • {r.date}
+                      </p>
+                      <button className="btn btn-outline btn-sm" onClick={() => markAttended(r._id)}>
+                        <CheckCircle2 size={14} /> Mark as Attended
+                      </button>
                     </div>
-                    <button className="btn btn-ghost btn-sm" onClick={() => moveToHistory(r)}>Mark Attended ✓</button>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </div>
 
-            {/* Participation History */}
-            <h2 className="heading-md" style={{marginBottom:16}}>🏆 Participation History <span className="badge badge-green" style={{marginLeft:8}}>{history.length}</span></h2>
-            {history.length === 0 ? (
-              <div className="glass-card empty-state"><span style={{fontSize:'2.5rem'}}>📜</span><p>No donation history yet. Keep donating!</p></div>
-            ) : (
-              <div className="history-list">
-                {history.map((r, i) => (
-                  <div key={i} className="card history-card">
-                    <div className="history-left">
-                      <span className="badge badge-green">✅ Attended</span>
-                      <h3>{r.campName}</h3>
-                      <p className="text-muted">📍 {r.city} &nbsp;|&nbsp; 👤 {r.name} &nbsp;|&nbsp; 🩸 {r.bloodGroup}</p>
-                      <p className="text-muted" style={{fontSize:'0.8rem'}}>Donated: {new Date(r.registeredAt).toLocaleString('en-IN')}</p>
+            <div>
+              <h2 className="heading-md" style={{ marginBottom: 14 }}>Completed Donations ({attendedList.length})</h2>
+              {attendedList.length === 0 ? (
+                <div className="glass-card text-muted">No completed donations logged yet.</div>
+              ) : (
+                <div className="history-grid">
+                  {attendedList.map((r) => (
+                    <div key={r._id} className="card history-card">
+                      <div className="camp-badges">
+                        <span className="badge badge-green">Attended ({r.units} unit)</span>
+                        <span className="badge badge-red mono">{r.bloodGroup}</span>
+                      </div>
+                      <h3 className="heading-sm">{r.campName}</h3>
+                      <p className="text-muted" style={{ fontSize: '0.85rem', marginTop: 6 }}>
+                        {r.name} • {r.city} • {r.date}
+                      </p>
                     </div>
-                    <div style={{textAlign:'right'}}>
-                      <div style={{fontSize:'2rem',fontWeight:800,color:'#e63946'}}>{r.units}</div>
-                      <div style={{fontSize:'0.78rem',color:'#9898b0'}}>unit donated</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>

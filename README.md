@@ -1,109 +1,53 @@
-# 🩸 BloodConnect — Blood Donation & Donor Coordination Portal
+# BloodConnect — Full-Stack MERN Blood Donation & Donor Coordination Portal
 
-> **Project 33 | Assigned to: Nilesh Rathore | Technology: React.js | Scope: Frontend Only**
+> **Project 33 | Stack: MongoDB Atlas + Express.js + React.js + Node.js + Nodemailer SMTP + AI Engine**
 
-A fully responsive React.js frontend for a **Blood Donation & Donor Coordination Portal** with 5 complete modules, mock data, localStorage, Recharts visualizations, and rule-based AI insights.
-
----
-
-## 🚀 Live Demo
-> Hosted on Netlify — [Link to be added after deployment]
+A high-resolution, clinical-grade MERN stack platform for blood donor coordination, dynamic MongoDB-backed donor registration, emergency hospital requests, donation camp appointments, automated Gmail SMTP notifications, and AI donor matching & demand forecasting.
 
 ---
 
-## 📋 5 Development Tasks Completed
+## Architecture & Modules
 
-| Task | Description | Page |
-|------|-------------|------|
-| ✅ Task 1 | Home & Discovery Interface | `/` |
-| ✅ Task 2 | Directory & Filtering Interface | `/directory` |
-| ✅ Task 3 | Details & Management Interface | `/requests` |
-| ✅ Task 4 | Workflow & Tracking Interface | `/campaigns` |
-| ✅ Task 5 | AI — Behavior / Data Insights | `/insights` |
-
----
-
-## 🗂️ Pages & Routes
-
-| Page | URL | Description |
-|------|-----|-------------|
-| 🏠 Donation Home | `/` | Awareness homepage with eligibility, blood compatibility chart, upcoming camps |
-| 📋 Donor Directory | `/directory` | Filter donors by blood group, city, availability |
-| 🩸 Blood Requests | `/requests` | Donor profile form + urgent blood requests |
-| 📅 Campaigns & Appointments | `/campaigns` | Register for camps, track appointments & history |
-| 🤖 AI Donation Insights | `/insights` | Charts, trends, city analytics, AI-suggested campaigns |
+| Module | Route | Backend API | Description |
+|---|---|---|---|
+| **Home & Compatibility** | `/` | `/api/config/form-fields`, `/api/ai/insights` | 4K Bento Hero with live MongoDB telemetry, eligibility checklist, ABO/Rh compatibility matrix, and camp preview |
+| **Donor Directory** | `/directory` | `GET /api/donors` | Live searchable directory from MongoDB filtered by blood group, city, and availability |
+| **Register as a Donor** | `/register` | `GET /api/config/form-fields`, `POST /api/donors` | Dynamic form fields served from backend schema; saves to MongoDB & emails Donor Card via SMTP |
+| **Blood Requests & Sync** | `/requests` | `GET / POST /api/requests`, `POST /api/ai/match-donors` | Live hospital requests, create urgent requests with SMTP alerts, and AI Donor Smart Matcher |
+| **Campaigns & Appointments** | `/campaigns` | `GET /api/campaigns`, `POST /api/campaigns/:id/register` | Reserve donation camp slots in MongoDB, receive SMTP pass, and track attendance |
+| **AI Donation Insights** | `/insights` | `GET /api/ai/insights`, `POST /api/ai/match-donors` | Live MongoDB aggregations, next-month AI demand forecast, suggested drives, and matcher simulator |
+| **Contact & Support** | `/contact` | `POST /api/contact`, `GET /api/contact` | Saves inquiry directly into MongoDB and sends confirmation + admin emails via Gmail SMTP |
+| **Floating AI Assistant** | Global Widget | `POST /api/ai/chat` | Live database-aware assistant (supports Gemini API + built-in clinical rule engine) |
 
 ---
 
-## 🛠️ Tech Stack
+## Running Locally in VS Code
 
-- **React.js** — Frontend framework
-- **React Router DOM** — Client-side routing
-- **Recharts** — Interactive charts for AI insights
-- **CSS3** — Custom dark theme with glassmorphism
-- **localStorage** — Donor profile & registration persistence
-- **Mock JSON** — Simulated data (no backend required)
+Open **two terminals** in VS Code (`Ctrl + ~`):
 
----
-
-## 🚦 Getting Started
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/nileshrathore22/blood-donation-portal.git
-
-# 2. Navigate to project
-cd blood-donation-portal
-
-# 3. Install dependencies
+### Terminal 1 — Start Backend (Express + MongoDB + SMTP + AI)
+```powershell
+cd F:\MERN-STACK\blood-donation-portal\server
 npm install
-
-# 4. Start development server
 npm start
+# Runs on http://localhost:5000
 ```
 
-Open **http://localhost:3000** in your browser.
-
----
-
-## 🌐 URL Guide
-
-| URL | What you'll see |
-|-----|-----------------|
-| `http://localhost:3000/` | Home page — Hero, Eligibility, Blood Compatibility |
-| `http://localhost:3000/directory` | Donor Directory with filters |
-| `http://localhost:3000/requests` | Blood Requests + Donor Profile Form |
-| `http://localhost:3000/campaigns` | Donation Camps + Registration Flow |
-| `http://localhost:3000/insights` | AI Analytics Dashboard |
-
----
-
-## 🎯 Functional Requirements Met
-
-- [x] Create a sample donor profile (localStorage)
-- [x] Filter donors by group and city
-- [x] Submit a blood/demonstration request
-- [x] Register for a donation campaign
-- [x] View donation trends and insights (Recharts)
-
----
-
-## 🤖 AI Features (Rule-based)
-
-- Frequently requested blood groups (BarChart)
-- Donor availability trends (LineChart)
-- Popular donation locations (Horizontal BarChart)
-- Campaign participation patterns (Grouped BarChart)
-- Suggested donation campaigns (AI recommendations)
-
----
-
-## 📦 Build for Production
-
-```bash
-npm run build
+### Terminal 2 — Start Frontend (React)
+```powershell
+cd F:\MERN-STACK\blood-donation-portal
+npm install
+npm start
+# Opens http://localhost:3000 (proxies /api/* to http://localhost:5000)
 ```
 
 ---
 
-*Built with ❤️ for humanity | Project 33 — MERN Stack Assignment*
+## Environment Variables (`server/.env`)
+
+See `server/.env.example` for required configuration:
+- `PORT=5000`
+- `MONGODB_URI=...`
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `ADMIN_EMAIL`
+- `GEMINI_API_KEY=...`
+- `CLIENT_URL=http://localhost:3000`

@@ -1,61 +1,147 @@
-/* ── Campaigns ── */
-.camp-page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; gap: 24px; flex-wrap: wrap; }
-.camp-nav-tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 4px; }
-
-.city-filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-.camps-list { display: flex; flex-direction: column; gap: 20px; }
-.camp-detail-card { }
-.camp-info { margin-bottom: 16px; }
-.camp-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 16px; }
-.camp-title { margin: 8px 0 4px; }
-.camp-org-name { font-size: 0.88rem; color: #9898b0; }
-.camp-desc { font-size: 0.9rem; margin: 12px 0; line-height: 1.6; }
-.camp-details-row { display: flex; gap: 24px; flex-wrap: wrap; font-size: 0.85rem; color: #9898b0; margin-bottom: 12px; }
-.camp-blood-needed { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
-
-/* Slots Circle */
-.slots-circle {
-  width: 72px; height: 72px; border-radius: 50%;
-  background: conic-gradient(#e63946 calc(var(--pct) * 1%), rgba(255,255,255,0.08) 0);
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: 0.85rem; color: #e63946; position: relative; flex-shrink: 0;
+.camp-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
 }
-.slots-circle::before {
-  content: ''; position: absolute; inset: 6px; border-radius: 50%; background: #1a1a2e;
+
+.city-filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
 }
-.slots-circle span { position: relative; z-index: 1; }
 
-.register-btn { align-self: flex-start; margin-top: 4px; }
-.register-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.camps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
 
-/* Registration Form */
-.reg-flow { }
-.reg-form-card { }
-.reg-camp-banner { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 28px; gap: 16px; }
-.reg-form { }
-.reg-submit-row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+.camp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 10px;
+}
 
-/* Confirm Screen */
-.confirm-screen { display: flex; justify-content: center; }
-.confirm-card { max-width: 560px; width: 100%; text-align: center; padding: 48px; }
-.confirm-icon { font-size: 4rem; margin-bottom: 16px; animation: float 2s ease-in-out infinite; display: block; }
-.confirm-details { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px; margin: 24px 0; text-align: left; }
-.confirm-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.9rem; }
-.confirm-row:last-child { border-bottom: none; }
-.confirm-row span { color: #9898b0; }
-.confirm-reminder { display: flex; gap: 12px; background: rgba(234,179,8,0.06); border: 1px solid rgba(234,179,8,0.2); border-radius: 10px; padding: 16px; text-align: left; font-size: 0.88rem; color: #9898b0; }
+.camp-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
 
-/* History */
-.history-list { display: flex; flex-direction: column; gap: 12px; }
-.history-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.history-left { flex: 1; }
-.history-left h3 { margin: 8px 0 6px; font-size: 1rem; }
-.empty-state { display: flex; align-items: center; gap: 16px; }
+.camp-org-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-pink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-top: 4px;
+}
 
-@media (max-width: 768px) {
-  .camp-page-header { flex-direction: column; }
-  .camp-top { flex-direction: column; }
-  .reg-submit-row { flex-direction: column-reverse; }
-  .history-card { flex-direction: column; align-items: flex-start; }
+.camp-slots-pill {
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(244, 63, 94, 0.1);
+  border: 1px solid rgba(244, 63, 94, 0.28);
+  text-align: center;
+  flex-shrink: 0;
+}
+.camp-slots-pill span {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fda4af;
+}
+.camp-slots-pill small {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.camp-details-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+.camp-details-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.camp-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.camp-needed {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.camp-confirm-card {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 40px 30px;
+}
+
+.confirm-badge-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 18px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-details-box {
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  text-align: left;
+}
+.confirm-details-box span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+@media (max-width: 900px) {
+  .history-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .history-grid, .confirm-details-box { grid-template-columns: 1fr; }
 }
