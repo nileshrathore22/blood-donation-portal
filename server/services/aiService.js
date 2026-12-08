@@ -289,74 +289,110 @@ async function computeAIInsights() {
 }
 
 async function askAIAssistant({ message, history = [] }) {
-  const insights = await computeAIInsights();
-  const openRequests = await BloodRequest.find({ status: { $ne: 'Fulfilled' } }).limit(6).lean();
-  const upcomingCamps = await Campaign.find().limit(5).lean();
+  const [insights, openRequests, upcomingCamps, appointments, donorsList] = await Promise.all([
+    computeAIInsights(),
+    BloodRequest.find({ status: { $ne: 'Fulfilled' } }).limit(8).lean(),
+    Campaign.find().sort({ date: 1 }).limit(6).lean(),
+    CampaignRegistration.find().sort({ createdAt: -1 }).limit(10).lean(),
+    Donor.find().sort({ createdAt: -1 }).limit(20).lean(),
+  ]);
+
+  const activeAppointments = appointments.filter((a) => a.status !== 'Cancelled');
 
   const liveContext = `
-LIVE BLOODCONNECT MONGODB DATABASE SNAPSHOT:
+LIVE BLOODCONNECT PORTAL DATA:
 - Total Registered Donors: ${insights.totals.donors} (${insights.totals.availableDonors} currently available)
 - Open Blood Requests: ${insights.totals.requests} (${insights.totals.openUnits} units needed)
 - Most Requested Blood Group: ${insights.kpis.mostRequestedGroup} (${insights.kpis.mostRequestedUnits} units)
 - Top Donor City: ${insights.kpis.topCity} (${insights.kpis.topCityDonors} donors)
 - Supply Coverage Score: ${insights.kpis.supplyCoverage}%
-- Open Requests Summary: ${openRequests.map((r) => `${r.bloodGroup} (${r.units}u) at ${r.hospital}, ${r.city} [${r.urgency}]`).join('; ')}
-- Upcoming Camps: ${upcomingCamps.map((c) => `${c.name} in ${c.city} on ${c.date} (${c.registered}/${c.slots} filled)`).join('; ')}
-- Critical Observations: ${insights.aiObservations.map((o) => `${o.group} (${o.status}): ${o.msg}`).join(' | ')}
+- Available Donors Sample: ${donorsList.map((d) => `${d.name} (${d.bloodGroup}, ${d.city}, ${d.available ? 'Available' : 'Unavailable'})`).join('; ')}
+- Open Blood Requests: ${openRequests.map((r) => `${r.patientName}: ${r.bloodGroup} (${r.units}u) at ${r.hospital}, ${r.city} [${r.urgency}]`).join('; ') || 'None'}
+- Upcoming Donation Camps: ${upcomingCamps.map((c) => `${c.name} in ${c.city} on ${c.date} (${c.time}, ${c.registered}/${c.slots} slots filled, needs ${(c.bloodNeeded || []).join('/')})`).join('; ') || 'None'}
+- Booked Camp Appointments: ${activeAppointments.map((a) => `${a.name} (${a.bloodGroup}) at ${a.campName}, ${a.city} on ${a.date} [${a.status}]`).join('; ') || 'No camp appointments booked yet'}
+- Critical Supply Alerts: ${insights.aiObservations.map((o) => `${o.group} (${o.status}): ${o.msg}`).join(' | ')}
 `.trim();
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (apiKey) {
-    try {
-      const systemInstruction = `You are BloodConnect AI, a clinical blood donation assistant embedded in a MERN Blood Donation & Donor Coordination Portal. Answer concisely, accurately, and empathetically. Use the live database snapshot below when users ask about current shortages, donors, requests, or camps. Never invent medical diagnoses; remind users to confirm clinical eligibility at the donation center.\n\n${liveContext}`;
+    const systemInstruction = `You are BloodConnect AI, a helpful clinical blood donation assistant embedded in the BloodConnect Portal. Answer the user's specific question directly, concisely, and naturally using the live portal data below. Never mention internal technology names like MongoDB or SMTP. If the user asks about their upcoming appointments and "Booked Camp Appointments" says none are booked yet, tell them clearly and guide them to /campaigns to reserve a slot. For medical eligibility questions, remind them to confirm clinical screening at the donation center.\n\n${liveContext}`;
 
-      const contents = [
-        ...history.slice(-6).map((h) => ({
-          role: h.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: h.text }],
-        })),
-        { role: 'user', parts: [{ text: message }] },
-      ];
+    const contents = [
+      ...history.slice(-6).map((h) => ({
+        role: h.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: h.text }],
+      })),
+      { role: 'user', parts: [{ text: message }] },
+    ];
 
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents,
-            generationConfig: { temperature: 0.4, maxOutputTokens: 400 },
-          }),
+    const modelsToTry = [
+      'gemini-3-flash-preview',
+      'gemini-3.8-flash',
+      'gemini-3.1-flash-lite-preview',
+      'gemini-3.1-flash-lite',
+      'gemini-flash-latest',
+    ];
+
+    for (const modelName of modelsToTry) {
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents,
+              generationConfig: { temperature: 0.45, maxOutputTokens: 2048 },
+            }),
+          }
+        );
+
+        if (resp.ok) {
+          const data = await resp.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply) {
+            return { reply, provider: modelName, liveSnapshot: insights.totals };
+          }
+        } else {
+          const errText = await resp.text();
+          console.warn(`Gemini model ${modelName} returned ${resp.status}: ${errText.slice(0, 140)}`);
         }
-      );
-
-      if (resp.ok) {
-        const data = await resp.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (reply) {
-          return { reply, provider: 'gemini-2.0-flash', liveSnapshot: insights.totals };
-        }
+      } catch (err) {
+        console.warn(`Gemini REST error (${modelName}):`, err.message);
       }
-    } catch (err) {
-      console.warn('Gemini REST fallback triggered:', err.message);
     }
   }
 
-  // Intelligent rule-based + live MongoDB assistant (also handles non-AIza keys or offline mode cleanly)
+  // Rich intent-aware clinical fallback if all external models are temporarily unavailable
   const q = message.toLowerCase();
   let reply = '';
-
   const foundGroup = bloodTypes.find((g) => q.includes(g.toLowerCase()));
-  if (foundGroup && (q.includes('compat') || q.includes('donate') || q.includes('receive') || q.includes('match'))) {
+
+  if (q.includes('appoint') || q.includes('booking') || q.includes('my slot') || q.includes('reserv') || q.includes('history')) {
+    const confirmed = activeAppointments.filter((a) => a.status === 'Confirmed');
+    if (confirmed.length > 0) {
+      const lines = confirmed.slice(0, 5).map((a) => `• **${a.campName}** (${a.city}) — **${a.date}** • ${a.name} (${a.bloodGroup})`).join('\n');
+      reply = `**Upcoming Appointments (${confirmed.length}):**\n${lines}\n\nYou can view or mark them as attended in **Campaigns → My Bookings**.`;
+    } else {
+      const nextCamps = upcomingCamps.slice(0, 3).map((c) => `• **${c.name}** (${c.city}) on **${c.date}**`).join('\n');
+      reply = `You currently have **no upcoming appointments booked**.\n\n**Next Available Camps:**\n${nextCamps}\n\nVisit the **Campaigns** page and click **Reserve Appointment** to book your slot.`;
+    }
+  } else if (foundGroup && (q.includes('compat') || q.includes('donate') || q.includes('receive') || q.includes('match'))) {
     const compat = bloodCompatibility[foundGroup];
     const matchingCount = await Donor.countDocuments({
       bloodGroup: { $in: compat.canReceiveFrom },
       available: true,
     });
-    reply = `**${foundGroup} Compatibility & Live Supply:**\n• Can donate to: **${compat.canDonateTo.join(', ')}**\n• Can receive from: **${compat.canReceiveFrom.join(', ')}**\n• Network Availability: There are currently **${matchingCount} available compatible donor(s)** registered in our network.`;
-  } else if (q.includes('eligib') || q.includes('weight') || q.includes('age') || q.includes('can i donate')) {
-    reply = `**Blood Donation Eligibility Checklist:**\n• **Age:** 18 – 65 years\n• **Weight:** Minimum 50 kg\n• **Hemoglobin:** At least 12.5 g/dL\n• **Cooldown:** 56+ days since your last whole-blood donation\n• **Health:** No fever, cold, or active infection, and 24h alcohol abstinence.\n\nReady? Visit **Register as Donor** in the navbar to join our live directory.`;
+    reply = `**${foundGroup} Compatibility & Live Supply:**\n• Can donate to: **${compat.canDonateTo.join(', ')}**\n• Can receive from: **${compat.canReceiveFrom.join(', ')}**\n• Available Matches: **${matchingCount} available compatible donor(s)** currently in our network.`;
+  } else if (q.includes('donor') || foundGroup) {
+    const targetDonors = foundGroup
+      ? donorsList.filter((d) => d.bloodGroup === foundGroup && d.available)
+      : donorsList.filter((d) => d.available);
+    const lines = targetDonors.slice(0, 5).map((d) => `• **${d.name}** (${d.bloodGroup}) — ${d.city}`).join('\n');
+    reply = `**Available ${foundGroup || ''} Donors (${targetDonors.length} shown):**\n${lines || 'No available donors matched right now.'}\n\nExplore all filters on the **Directory** page or register via **Register as Donor**.`;
+  } else if (q.includes('eligib') || /\bweight\b/.test(q) || /\bage\b/.test(q) || q.includes('can i donate') || q.includes('hemoglobin')) {
+    reply = `**Blood Donation Eligibility Checklist:**\n• **Age:** 18 – 65 years\n• **Weight:** Minimum 50 kg\n• **Hemoglobin:** At least 12.5 g/dL\n• **Cooldown:** 56+ days since your last whole-blood donation\n• **Health:** Afebrile, healthy, and 24h alcohol abstinence.\n\nPlease confirm final screening at the donation center.`;
   } else if (q.includes('shortage') || q.includes('urgent') || q.includes('need') || q.includes('demand') || q.includes('request')) {
     const topAlerts = insights.aiObservations.slice(0, 3).map((o) => `• **${o.group} (${o.status}):** ${o.msg}`).join('\n');
     const reqList = openRequests.slice(0, 3).map((r) => `• **${r.bloodGroup}** (${r.units}u) — ${r.hospital}, ${r.city} [${r.urgency}]`).join('\n');
@@ -366,9 +402,13 @@ LIVE BLOODCONNECT MONGODB DATABASE SNAPSHOT:
       .slice(0, 4)
       .map((c) => `• **${c.name}** (${c.city}) — ${c.date} • ${c.registered}/${c.slots} slots filled`)
       .join('\n');
-    reply = `**Upcoming Blood Donation Camps:**\n${campLines}\n\nYou can reserve your slot directly on the **Campaigns** page and receive an instant confirmation pass by email!`;
+    reply = `**Upcoming Blood Donation Camps:**\n${campLines}\n\nReserve your slot anytime on the **Campaigns** page.`;
+  } else if (q.includes('register') || q.includes('join') || q.includes('sign up')) {
+    reply = `To join as a verified volunteer, click **Register as Donor** in the top navigation bar (or go to **/register**). You will get an instant eligibility preview and receive your Donor Card by email.`;
+  } else if (q.includes('contact') || q.includes('support') || q.includes('help') || q.includes('phone')) {
+    reply = `You can reach our 24/7 clinical coordination desk on **/contact** or call our emergency helpline at **1800-11-2345**.`;
   } else {
-    reply = `**BloodConnect Live AI Summary:**\n• **Registered Donors:** ${insights.totals.donors} (${insights.totals.availableDonors} ready now)\n• **Open Blood Requests:** ${insights.totals.requests} (${insights.totals.openUnits} units needed)\n• **Supply Coverage Score:** ${insights.kpis.supplyCoverage}%\n• **Top Shortage Alert:** ${insights.aiObservations[0]?.group || 'O-'} (${insights.aiObservations[0]?.status || 'Monitored'})\n\nAsk me about **blood compatibility (e.g., "O- compatibility")**, **eligibility rules**, **urgent shortages**, or **upcoming camps**!`;
+    reply = `I can help you check **upcoming appointments**, **available donors by blood group or city**, **blood shortages & open requests**, **ABO compatibility**, or **donation eligibility**. What would you like to check?`;
   }
 
   return { reply, provider: 'bloodconnect-live-ai', liveSnapshot: insights.totals };
