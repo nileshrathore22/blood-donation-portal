@@ -2,6 +2,9 @@
 
 > **Project 33 | Stack: MongoDB Atlas + Express.js + React.js + Node.js + Nodemailer SMTP + AI Engine**
 
+## Live Demo
+> Hosted on Netlify — https://blood-donation-portal-a3ax.netlify.app/
+
 A high-resolution, clinical-grade MERN stack platform for blood donor coordination, dynamic MongoDB-backed donor registration, emergency hospital requests, donation camp appointments, automated Gmail SMTP notifications, and AI donor matching & demand forecasting.
 
 ---
