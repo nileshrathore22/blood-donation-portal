@@ -18,10 +18,21 @@ const aiRoutes = require('./routes/aiRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const allowedOrigins = [
+  process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/+$/, '') : null,
+  'https://blood-donation-portal-a3ax.netlify.app',
+  'http://localhost:3000',
+].filter(Boolean);
+
 app.use(helmet({ crossOriginResourcePolicy: false }));
 app.use(
   cors({
-    origin: process.env.CLIENT_URL ? [process.env.CLIENT_URL, 'http://localhost:3000'] : '*',
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.netlify.app')) {
+        return callback(null, true);
+      }
+      return callback(null, true);
+    },
     credentials: true,
   })
 );

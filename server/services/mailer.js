@@ -16,6 +16,9 @@ function getTransporter() {
     port: Number(process.env.SMTP_PORT) || 465,
     secure: process.env.SMTP_SECURE !== 'false',
     auth: { user, pass },
+    connectionTimeout: 4000,
+    greetingTimeout: 4000,
+    socketTimeout: 5000,
   });
 
   return transporter;
@@ -44,22 +47,54 @@ function wrapEmailLayout({ title, badge, accentColor = '#e63946', bodyHtml }) {
 }
 
 async function safeSendMail({ to, subject, html, replyTo }) {
+  // Optional HTTPS email API (works on cloud hosts that block raw SMTP ports)
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const resp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM || 'BloodConnect <onboarding@resend.dev>',
+          to: Array.isArray(to) ? to : [to],
+          reply_to: replyTo,
+          subject,
+          html,
+        }),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        return { sent: true, messageId: data.id || 'resend-ok' };
+      }
+    } catch (err) {
+      console.warn('Resend API fallback to SMTP:', err.message);
+    }
+  }
+
   const client = getTransporter();
   if (!client) {
     return { sent: false, error: 'SMTP credentials not configured' };
   }
 
   try {
-    const info = await client.sendMail({
-      from: `"BloodConnect Portal" <${process.env.SMTP_USER}>`,
-      to,
-      replyTo,
-      subject,
-      html,
-    });
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('SMTP connection timed out (cloud host may block outbound SMTP ports)')), 4500)
+    );
+    const info = await Promise.race([
+      client.sendMail({
+        from: `"BloodConnect Portal" <${process.env.SMTP_USER}>`,
+        to,
+        replyTo,
+        subject,
+        html,
+      }),
+      timeoutPromise,
+    ]);
     return { sent: true, messageId: info.messageId };
   } catch (err) {
-    console.error('❌ SMTP send error:', err.message);
+    console.warn('⚠️ SMTP send skipped/failed:', err.message);
     return { sent: false, error: err.message };
   }
 }

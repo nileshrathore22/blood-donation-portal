@@ -2,17 +2,30 @@ const API_BASE = process.env.REACT_APP_API_URL || '/api';
 
 async function request(path, options = {}) {
   const url = `${API_BASE}${path}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs || 25000);
+
   const config = {
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    signal: controller.signal,
     ...options,
   };
 
-  const res = await fetch(url, config);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || data.details || `Request failed (${res.status})`);
+  try {
+    const res = await fetch(url, config);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || data.details || `Request failed (${res.status})`);
+    }
+    return data;
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('Server took too long to respond. Please try again in a few seconds.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
-  return data;
 }
 
 export const api = {
