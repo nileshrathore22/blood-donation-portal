@@ -81,15 +81,15 @@ export default function Contact() {
         <div className="contact-header">
           <div className="eyebrow">
             <Mail size={13} />
-            <span>Direct MongoDB Persistence + Gmail SMTP</span>
+            <span>24/7 Support &amp; Coordination Desk</span>
           </div>
           <h1 className="heading-lg">
             Contact &amp; <span className="text-gradient">Emergency Coordination</span>
           </h1>
           <div className="divider" />
           <p className="text-muted" style={{ maxWidth: 680 }}>
-            Every inquiry submitted here is automatically written into MongoDB and dispatched via
-            SMTP to both our coordinator inbox and your email receipt.
+            Send a message to our clinical coordination team for blood support, camp partnerships,
+            or donor assistance and receive an instant confirmation email.
           </p>
         </div>
 
@@ -99,13 +99,13 @@ export default function Contact() {
               <div className="contact-success fade-in-up">
                 <CheckCircle2 size={22} className="text-emerald" />
                 <div>
-                  <strong>Inquiry Saved &amp; Processed!</strong>
+                  <strong>Message Sent Successfully!</strong>
                   <p>
-                    MongoDB Entry ID: <code className="mono">{result.inquiry?._id}</code> • SMTP Status:{' '}
+                    Reference ID: <code className="mono">{result.inquiry?._id}</code> •{' '}
                     <strong>
                       {result.emailStatus?.adminEmail?.sent || result.emailStatus?.userEmail?.sent
-                        ? 'Delivered via Gmail SMTP'
-                        : 'Saved to Database'}
+                        ? 'Confirmation email sent to your inbox'
+                        : 'Inquiry received by our team'}
                     </strong>
                   </p>
                 </div>
@@ -202,7 +202,7 @@ export default function Contact() {
                   {submitting ? (
                     <>
                       <Loader2 size={18} className="spin" />
-                      <span>Saving &amp; Sending SMTP...</span>
+                      <span>Sending Message...</span>
                     </>
                   ) : (
                     <>
@@ -228,7 +228,7 @@ export default function Contact() {
               <div className="dispatch-item">
                 <Mail size={18} className="text-red" />
                 <div>
-                  <strong>SMTP Coordinator Desk</strong>
+                  <strong>Support Email Desk</strong>
                   <span>nileshrathore1109@gmail.com</span>
                 </div>
               </div>
@@ -242,8 +242,8 @@ export default function Contact() {
               <div className="dispatch-item">
                 <ShieldCheck size={18} className="text-emerald" />
                 <div>
-                  <strong>Automatic Audit Trail</strong>
-                  <span>Every message is logged to MongoDB</span>
+                  <strong>Tracked Support Tickets</strong>
+                  <span>Every inquiry receives a unique reference ID</span>
                 </div>
               </div>
             </div>
@@ -251,11 +251,11 @@ export default function Contact() {
             <div className="glass-card contact-log-card">
               <div className="log-head">
                 <Database size={15} className="text-red" />
-                <span>Recent MongoDB Contact Entries ({recentInquiries.length})</span>
+                <span>Recent Support Inquiries ({recentInquiries.length})</span>
               </div>
               {recentInquiries.length === 0 ? (
                 <p className="text-muted" style={{ fontSize: '0.84rem' }}>
-                  No inquiries logged yet. Submit the form to test live MongoDB + SMTP!
+                  No inquiries submitted yet. Send a message using the form to reach our team.
                 </p>
               ) : (
                 <div className="inquiry-mini-list">
@@ -264,7 +264,7 @@ export default function Contact() {
                       <div className="inq-mini-top">
                         <strong>{inq.subject}</strong>
                         <span className={`badge ${inq.emailSent ? 'badge-green' : 'badge-blue'}`}>
-                          {inq.emailSent ? 'SMTP Sent' : 'Saved'}
+                          {inq.emailSent ? 'Email Sent' : 'Received'}
                         </span>
                       </div>
                       <span>{inq.name} • {inq.category}</span>

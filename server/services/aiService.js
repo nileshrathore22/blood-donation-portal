@@ -354,7 +354,7 @@ LIVE BLOODCONNECT MONGODB DATABASE SNAPSHOT:
       bloodGroup: { $in: compat.canReceiveFrom },
       available: true,
     });
-    reply = `**${foundGroup} Compatibility & Live Supply:**\n• Can donate to: **${compat.canDonateTo.join(', ')}**\n• Can receive from: **${compat.canReceiveFrom.join(', ')}**\n• Live MongoDB Match: There are currently **${matchingCount} available compatible donor(s)** registered in our network.`;
+    reply = `**${foundGroup} Compatibility & Live Supply:**\n• Can donate to: **${compat.canDonateTo.join(', ')}**\n• Can receive from: **${compat.canReceiveFrom.join(', ')}**\n• Network Availability: There are currently **${matchingCount} available compatible donor(s)** registered in our network.`;
   } else if (q.includes('eligib') || q.includes('weight') || q.includes('age') || q.includes('can i donate')) {
     reply = `**Blood Donation Eligibility Checklist:**\n• **Age:** 18 – 65 years\n• **Weight:** Minimum 50 kg\n• **Hemoglobin:** At least 12.5 g/dL\n• **Cooldown:** 56+ days since your last whole-blood donation\n• **Health:** No fever, cold, or active infection, and 24h alcohol abstinence.\n\nReady? Visit **Register as Donor** in the navbar to join our live directory.`;
   } else if (q.includes('shortage') || q.includes('urgent') || q.includes('need') || q.includes('demand') || q.includes('request')) {
@@ -366,7 +366,7 @@ LIVE BLOODCONNECT MONGODB DATABASE SNAPSHOT:
       .slice(0, 4)
       .map((c) => `• **${c.name}** (${c.city}) — ${c.date} • ${c.registered}/${c.slots} slots filled`)
       .join('\n');
-    reply = `**Upcoming Blood Donation Camps (Live DB):**\n${campLines}\n\nYou can reserve your slot directly on the **Campaigns** page and receive an SMTP confirmation pass!`;
+    reply = `**Upcoming Blood Donation Camps:**\n${campLines}\n\nYou can reserve your slot directly on the **Campaigns** page and receive an instant confirmation pass by email!`;
   } else {
     reply = `**BloodConnect Live AI Summary:**\n• **Registered Donors:** ${insights.totals.donors} (${insights.totals.availableDonors} ready now)\n• **Open Blood Requests:** ${insights.totals.requests} (${insights.totals.openUnits} units needed)\n• **Supply Coverage Score:** ${insights.kpis.supplyCoverage}%\n• **Top Shortage Alert:** ${insights.aiObservations[0]?.group || 'O-'} (${insights.aiObservations[0]?.status || 'Monitored'})\n\nAsk me about **blood compatibility (e.g., "O- compatibility")**, **eligibility rules**, **urgent shortages**, or **upcoming camps**!`;
   }

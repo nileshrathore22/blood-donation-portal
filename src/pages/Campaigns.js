@@ -74,8 +74,8 @@ export default function Campaigns() {
       setStep('confirm');
       showToast(
         res.emailStatus?.userEmail?.sent
-          ? `Registered for ${selectedCamp.name} & SMTP pass sent!`
-          : `Appointment saved to MongoDB for ${selectedCamp.name}!`
+          ? `Registered for ${selectedCamp.name}! Confirmation pass sent to your email.`
+          : `Appointment confirmed for ${selectedCamp.name}!`
       );
       loadData();
     } catch (err) {
@@ -88,7 +88,7 @@ export default function Campaigns() {
   const markAttended = async (regId) => {
     try {
       await api.markRegistrationAttended(regId);
-      showToast('Marked as Attended in MongoDB!');
+      showToast('Marked as Attended! Thank you for donating.');
       loadData();
     } catch (err) {
       showToast(err.message);
@@ -105,10 +105,10 @@ export default function Campaigns() {
       <div className="container">
         <div className="camp-page-header">
           <div>
-            <div className="eyebrow">MongoDB Camp Slots • SMTP Appointment Pass</div>
+            <div className="eyebrow">Community Donation Drives</div>
             <h1 className="heading-lg">Campaigns &amp; <span className="text-gradient">Appointments</span></h1>
             <div className="divider" />
-            <p className="text-muted">Book donation camp slots persisted in MongoDB and track participation history.</p>
+            <p className="text-muted">Reserve your donation camp slot, receive your confirmation pass, and track your donation history.</p>
           </div>
 
           <div className="tabs" style={{ marginBottom: 0 }}>
@@ -204,7 +204,7 @@ export default function Campaigns() {
                   onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </div>
               <div className="form-group">
-                <label className="form-label">Email (for SMTP Pass)</label>
+                <label className="form-label">Email (for Confirmation Pass)</label>
                 <input type="email" className="form-control" placeholder="you@example.com" value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })} />
               </div>
@@ -227,7 +227,7 @@ export default function Campaigns() {
               </div>
               <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
                 <button type="submit" className="btn btn-primary btn-lg" disabled={submitting}>
-                  {submitting ? <><Loader2 size={17} className="spin" /> <span>Confirming...</span></> : 'Confirm Slot & Send SMTP Pass'}
+                  {submitting ? <><Loader2 size={17} className="spin" /> <span>Confirming...</span></> : 'Confirm Appointment'}
                 </button>
               </div>
             </form>
@@ -245,7 +245,7 @@ export default function Campaigns() {
               <div><span>Booking ID</span><strong className="mono">{lastBooking.registration?._id}</strong></div>
               <div><span>Blood Group</span><strong className="mono">{lastBooking.registration?.bloodGroup}</strong></div>
               <div><span>Date</span><strong className="mono">{lastBooking.registration?.date}</strong></div>
-              <div><span>SMTP Pass</span><strong>{lastBooking.emailStatus?.userEmail?.sent ? 'Sent via Email' : 'Logged in MongoDB'}</strong></div>
+              <div><span>Confirmation</span><strong>{lastBooking.emailStatus?.userEmail?.sent ? 'Sent via Email' : 'Confirmed'}</strong></div>
             </div>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 22 }}>
               <button className="btn btn-primary" onClick={() => setStep('history')}>View My Bookings</button>

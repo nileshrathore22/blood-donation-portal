@@ -106,8 +106,8 @@ export default function BloodRequests() {
       const res = await api.createRequest(newReq);
       showToast(
         res.emailStatus?.adminEmail?.sent
-          ? 'Blood request saved in MongoDB & SMTP emergency alert sent!'
-          : 'Blood request saved in MongoDB!'
+          ? 'Blood request posted and emergency email alert sent!'
+          : 'Blood request posted successfully!'
       );
       setNewReq({
         patientName: '',
@@ -136,7 +136,7 @@ export default function BloodRequests() {
   const handleFulfill = async (id) => {
     try {
       await api.updateRequestStatus(id, 'Fulfilled');
-      showToast('Request marked as Fulfilled in MongoDB.');
+      showToast('Request marked as Fulfilled.');
       fetchRequests();
     } catch (err) {
       showToast(err.message);
@@ -149,7 +149,7 @@ export default function BloodRequests() {
       const res = await api.lookupDonor(lookupEmail.trim());
       setProfile(res.donor);
       localStorage.setItem('bdp_donor_profile', JSON.stringify(res.donor));
-      showToast(`Loaded profile for ${res.donor.name} from MongoDB`);
+      showToast(`Loaded profile for ${res.donor.name}`);
     } catch (err) {
       showToast(err.message);
     }
@@ -162,7 +162,7 @@ export default function BloodRequests() {
       const res = await api.registerDonor({ ...profile, consent: true });
       setProfile(res.donor);
       localStorage.setItem('bdp_donor_profile', JSON.stringify(res.donor));
-      showToast('Donor profile synced with MongoDB + SMTP confirmation sent!');
+      showToast('Donor profile updated and confirmation email sent!');
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -276,7 +276,7 @@ export default function BloodRequests() {
           <form className="glass-card fade-in-up" onSubmit={handleSubmitRequest}>
             <h2 className="heading-md" style={{ marginBottom: 6 }}>Post Urgent Blood Request</h2>
             <p className="text-muted" style={{ marginBottom: 22 }}>
-              Saves directly to MongoDB, emails coordinators via SMTP, and immediately scores matching donors.
+              Publishes immediately to the active request board, notifies emergency coordinators, and scores matching donors.
             </p>
             <div className="grid-2">
               <div className="form-group">
@@ -327,7 +327,7 @@ export default function BloodRequests() {
               </div>
               <div className="form-group">
                 <label className="form-label">Notification Email (Optional)</label>
-                <input type="email" className="form-control" placeholder="Receive SMTP receipt" value={newReq.email}
+                <input type="email" className="form-control" placeholder="Receive email confirmation" value={newReq.email}
                   onChange={(e) => setNewReq({ ...newReq, email: e.target.value })} />
               </div>
               <div className="form-group">
@@ -352,7 +352,7 @@ export default function BloodRequests() {
                 <input className="form-control" placeholder="Enter your registered donor email" value={lookupEmail}
                   onChange={(e) => setLookupEmail(e.target.value)} />
               </div>
-              <button type="button" className="btn btn-outline" onClick={handleLookup}>Fetch from MongoDB</button>
+              <button type="button" className="btn btn-outline" onClick={handleLookup}>Find Profile</button>
             </div>
 
             <form onSubmit={handleSaveProfile} style={{ marginTop: 24 }}>
@@ -401,7 +401,7 @@ export default function BloodRequests() {
 
               <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end' }}>
                 <button type="submit" className="btn btn-primary" disabled={savingProfile}>
-                  {savingProfile ? 'Syncing to MongoDB...' : 'Save / Update Profile in MongoDB'}
+                  {savingProfile ? 'Saving Profile...' : 'Save / Update Profile'}
                 </button>
               </div>
             </form>

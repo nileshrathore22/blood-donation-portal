@@ -17,7 +17,7 @@ export default function AIChatWidget() {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: 'Hello! I am **BloodConnect AI**. I can check live MongoDB shortages, donor eligibility rules, ABO compatibility, and upcoming camps. How can I help?',
+      text: 'Hello! I am **BloodConnect AI**. I can check live blood shortages, donor eligibility rules, ABO compatibility, and upcoming drives. How can I help?',
     },
   ]);
   const endRef = useRef(null);
@@ -46,7 +46,7 @@ export default function AIChatWidget() {
         ...prev,
         {
           role: 'assistant',
-          text: `Unable to reach backend AI right now (${err.message}). Make sure the Express server is running on port 5000.`,
+          text: `Our AI assistant is temporarily unavailable (${err.message}). Please try again shortly.`,
         },
       ]);
     } finally {
@@ -65,7 +65,7 @@ export default function AIChatWidget() {
               </span>
               <div>
                 <strong>BloodConnect AI</strong>
-                <span>Live MongoDB + Clinical Assistant</span>
+                <span>24/7 Clinical Donation Assistant</span>
               </div>
             </div>
             <button className="ai-close-btn" onClick={() => setOpen(false)} aria-label="Close AI assistant">

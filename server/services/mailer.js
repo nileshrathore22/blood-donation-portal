@@ -71,7 +71,7 @@ async function sendDonorRegistrationEmails(donor) {
     badge: 'DONOR REGISTRATION CONFIRMED',
     title: `Welcome to BloodConnect, ${donor.name}`,
     bodyHtml: `
-      <p>Thank you for registering as a verified life-saving donor. Your profile is now live in our MongoDB clinical directory.</p>
+      <p>Thank you for registering as a verified life-saving donor. Your profile is now live in our clinical donor directory.</p>
       <div style="background:#181a26;border:1px solid #2a2d42;border-radius:12px;padding:18px;margin:20px 0;">
         <p style="margin:6px 0;"><strong>Blood Group:</strong> <span style="color:#ff5a67;font-weight:800;">${donor.bloodGroup}</span></p>
         <p style="margin:6px 0;"><strong>City:</strong> ${donor.city}${donor.area ? ` (${donor.area})` : ''}</p>
@@ -83,10 +83,10 @@ async function sendDonorRegistrationEmails(donor) {
   });
 
   const adminHtml = wrapEmailLayout({
-    badge: 'NEW DONOR ENTRY (MONGODB)',
+    badge: 'NEW DONOR REGISTRATION',
     title: `New ${donor.bloodGroup} Donor Registered in ${donor.city}`,
     bodyHtml: `
-      <p>A new donor submitted the registration form and was saved to MongoDB:</p>
+      <p>A new volunteer completed the donor registration form:</p>
       <ul style="padding-left:18px;">
         <li><strong>Name:</strong> ${donor.name}</li>
         <li><strong>Email:</strong> ${donor.email}</li>
@@ -113,7 +113,7 @@ async function sendBloodRequestEmails(request, matchedDonors = []) {
     badge: `URGENT BLOOD REQUEST • ${request.urgency.toUpperCase()}`,
     title: `${request.units} Unit(s) of ${request.bloodGroup} Needed in ${request.city}`,
     bodyHtml: `
-      <p>A new blood request has been logged into MongoDB.</p>
+      <p>A new urgent blood request has been submitted through BloodConnect.</p>
       <div style="background:#181a26;border:1px solid #2a2d42;border-radius:12px;padding:18px;margin:18px 0;">
         <p style="margin:6px 0;"><strong>Patient:</strong> ${request.patientName}</p>
         <p style="margin:6px 0;"><strong>Blood Group:</strong> <strong style="color:#ff5a67;">${request.bloodGroup}</strong> (${request.units} units)</p>
@@ -195,7 +195,7 @@ async function sendContactEmails(inquiry) {
     badge: `CONTACT INQUIRY • ${inquiry.category.toUpperCase()}`,
     title: inquiry.subject,
     bodyHtml: `
-      <p>A new contact inquiry was automatically saved to MongoDB:</p>
+      <p>A new inquiry was submitted via the BloodConnect Contact Desk:</p>
       <div style="background:#181a26;border:1px solid #2a2d42;border-radius:12px;padding:18px;margin:18px 0;">
         <p style="margin:6px 0;"><strong>From:</strong> ${inquiry.name} (${inquiry.email})</p>
         <p style="margin:6px 0;"><strong>Phone:</strong> ${inquiry.phone || 'Not provided'}</p>

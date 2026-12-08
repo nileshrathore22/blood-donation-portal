@@ -40,7 +40,7 @@ router.post('/', async (req, res) => {
     await inquiry.save();
 
     res.status(201).json({
-      message: 'Inquiry stored in MongoDB and processed via SMTP',
+      message: 'Message sent successfully',
       inquiry,
       emailStatus,
     });

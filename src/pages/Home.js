@@ -85,7 +85,7 @@ export default function Home() {
           <div className="hero-left fade-in-up">
             <div className="eyebrow">
               <span className="pulse-dot" />
-              <span>Live MongoDB Atlas • AI Donor Coordination</span>
+              <span>Live Blood Network • AI Donor Coordination</span>
             </div>
             <h1 className="heading-xl hero-title">
               Precision Blood <br />
@@ -93,8 +93,8 @@ export default function Home() {
               Saves Lives Fast
             </h1>
             <p className="hero-subtitle">
-              Real-time donor directory, dynamic registration backed by MongoDB, automated SMTP
-              emergency alerts, and intelligent ABO/Rh matching built for modern hospital response.
+              Real-time donor directory, verified volunteer registration, instant email emergency alerts,
+              and intelligent ABO/Rh matching built for modern hospital response.
             </p>
 
             <div className="hero-actions">
@@ -113,9 +113,9 @@ export default function Home() {
             </div>
 
             <div className="hero-trust-row">
-              <span><CheckCircle2 size={15} /> Instant SMTP Email Alerts</span>
+              <span><CheckCircle2 size={15} /> Instant Email Alerts</span>
               <span><CheckCircle2 size={15} /> AI Match Scoring</span>
-              <span><CheckCircle2 size={15} /> Live MongoDB Persistence</span>
+              <span><CheckCircle2 size={15} /> Verified Donor Network</span>
             </div>
           </div>
 
@@ -283,7 +283,7 @@ export default function Home() {
         <div className="container">
           <div className="section-row-head">
             <div>
-              <div className="eyebrow">Live MongoDB Drives</div>
+              <div className="eyebrow">Community Blood Drives</div>
               <h2 className="heading-lg">Upcoming <span className="text-gradient">Donation Camps</span></h2>
             </div>
             <Link to="/campaigns" className="btn btn-outline">
@@ -335,11 +335,11 @@ export default function Home() {
         <div className="container">
           <div className="cta-banner glass-card">
             <div>
-              <div className="eyebrow"><Zap size={13} /> Automated SMTP Dispatch</div>
+              <div className="eyebrow"><Zap size={13} /> 24/7 Rapid Coordination</div>
               <h2 className="heading-lg">Need Blood Urgently or Want to Organize a Drive?</h2>
               <p className="text-muted" style={{ maxWidth: 600, marginTop: 8 }}>
-                Submit an inquiry or hospital coordination message directly into our MongoDB backend with
-                instant SMTP email confirmation.
+                Submit an inquiry or hospital coordination message to our support desk and receive an
+                instant email confirmation.
               </p>
             </div>
             <div className="cta-actions">

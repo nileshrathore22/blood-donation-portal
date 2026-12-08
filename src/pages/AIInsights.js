@@ -90,13 +90,13 @@ export default function AIInsights() {
           <div>
             <div className="eyebrow">
               <Sparkles size={13} />
-              <span>Live MongoDB Aggregation + Rule-Based AI Engine</span>
+              <span>Predictive Blood Supply &amp; AI Analytics</span>
             </div>
             <h1 className="heading-lg">AI Donation <span className="text-gradient">Intelligence</span></h1>
             <div className="divider" />
             <p className="text-muted">
               Real-time shortage detection, next-month demand forecasting, and multi-factor donor scoring
-              computed directly from live MongoDB records.
+              computed from live network activity.
             </p>
           </div>
 
@@ -152,7 +152,7 @@ export default function AIInsights() {
               <div className="ai-section fade-in-up">
                 <div className="glass-card chart-card">
                   <h2 className="heading-md">Live Blood Group Demand vs Available Donors</h2>
-                  <p className="text-muted" style={{ marginBottom: 22 }}>Units requested in MongoDB vs currently active donors per group</p>
+                  <p className="text-muted" style={{ marginBottom: 22 }}>Active units requested vs currently available donors per blood group</p>
                   <ResponsiveContainer width="100%" height={320}>
                     <BarChart data={insights.bloodGroupDemand}>
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
@@ -203,7 +203,7 @@ export default function AIInsights() {
             {activeSection === 'locations' && (
               <div className="glass-card chart-card fade-in-up">
                 <h2 className="heading-md">City-Level Network Supply vs Requests</h2>
-                <p className="text-muted" style={{ marginBottom: 22 }}>Live donor and request counts grouped by city in MongoDB</p>
+                <p className="text-muted" style={{ marginBottom: 22 }}>Registered donors and active blood requests across major cities</p>
                 <ResponsiveContainer width="100%" height={330}>
                   <BarChart data={insights.cityStats}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
@@ -221,7 +221,7 @@ export default function AIInsights() {
             {activeSection === 'campaigns' && (
               <div className="glass-card chart-card fade-in-up">
                 <h2 className="heading-md">Campaign Capacity &amp; Slot Utilization</h2>
-                <p className="text-muted" style={{ marginBottom: 22 }}>Live MongoDB registration tracking across active camps</p>
+                <p className="text-muted" style={{ marginBottom: 22 }}>Real-time slot occupancy across upcoming donation camps</p>
                 <ResponsiveContainer width="100%" height={330}>
                   <BarChart data={insights.campaignParticipation}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
@@ -258,7 +258,7 @@ export default function AIInsights() {
               <div className="glass-card fade-in-up">
                 <h2 className="heading-md" style={{ marginBottom: 6 }}>Interactive AI Donor-Request Matcher</h2>
                 <p className="text-muted" style={{ marginBottom: 20 }}>
-                  Runs backend scoring across ABO/Rh compatibility, city match, availability, and 56-day donation cooldown.
+                  Intelligent donor ranking across ABO/Rh compatibility, city proximity, availability, and 56-day donation cooldown.
                 </p>
                 <div className="sim-controls">
                   <div className="form-group">

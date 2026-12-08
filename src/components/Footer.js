@@ -21,7 +21,7 @@ export default function Footer() {
             </p>
             <div className="footer-pill">
               <ShieldCheck size={14} />
-              <span>MongoDB Atlas + SMTP + AI Verified</span>
+              <span>Verified Clinical Donor Network</span>
             </div>
           </div>
 
@@ -61,7 +61,7 @@ export default function Footer() {
                 <span>24/7 National Helpline</span>
               </div>
               <a href="tel:1800112345" className="footer-phone mono">1800-11-2345</a>
-              <p className="footer-hint">Instant SMTP alerts &amp; AI donor matching active around the clock.</p>
+              <p className="footer-hint">Instant email alerts &amp; smart donor matching active around the clock.</p>
               <Link to="/contact" className="btn btn-outline btn-sm" style={{ marginTop: 12, width: '100%' }}>
                 Send Emergency Message
               </Link>

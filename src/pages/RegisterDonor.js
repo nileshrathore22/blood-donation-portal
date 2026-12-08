@@ -38,7 +38,7 @@ export default function RegisterDonor() {
         });
         setFormData(initial);
       } catch (err) {
-        if (active) setError(`Failed to load dynamic form schema from backend: ${err.message}`);
+        if (active) setError(`Unable to load registration form (${err.message}). Please try again.`);
       } finally {
         if (active) setLoadingSchema(false);
       }
@@ -108,15 +108,15 @@ export default function RegisterDonor() {
           <div>
             <div className="eyebrow">
               <Database size={13} />
-              <span>Dynamic Backend Schema • MongoDB + SMTP</span>
+              <span>Verified Volunteer Onboarding</span>
             </div>
             <h1 className="heading-lg">
               Register as a <span className="text-gradient">Verified Donor</span>
             </h1>
             <div className="divider" />
             <p className="text-muted">
-              Every field below is served dynamically from <code>/api/config/form-fields</code>,
-              saved to MongoDB Atlas, and confirmed immediately via SMTP email.
+              Complete your donor profile below to join the active coordination network and receive
+              your official Donor Card straight to your email.
             </p>
           </div>
           <Link to="/directory" className="btn btn-outline">
@@ -133,25 +133,25 @@ export default function RegisterDonor() {
               <div>
                 <h2 className="heading-md">{result.message}</h2>
                 <p className="text-muted">
-                  Donor <strong>{result.donor?.name}</strong> ({result.donor?.bloodGroup}) is now live in MongoDB.
+                  Thank you, <strong>{result.donor?.name}</strong> ({result.donor?.bloodGroup}). Your profile is now active in the donor directory.
                 </p>
               </div>
             </div>
             <div className="reg-status-pills">
               <span className="badge badge-green">
-                <Database size={13} /> MongoDB ID: <code className="mono">{result.donor?._id}</code>
+                <Database size={13} /> Donor ID: <code className="mono">{result.donor?._id}</code>
               </span>
               <span className={`badge ${result.emailStatus?.donorEmail?.sent ? 'badge-blue' : 'badge-orange'}`}>
                 <MailCheck size={13} />
                 {result.emailStatus?.donorEmail?.sent
-                  ? `SMTP Card Sent to ${result.donor?.email}`
-                  : 'SMTP Donor Delivery Pending'}
+                  ? `Donor Card Sent to ${result.donor?.email}`
+                  : 'Confirmation Email Queued'}
               </span>
               <span className={`badge ${result.emailStatus?.adminEmail?.sent ? 'badge-green' : 'badge-orange'}`}>
                 <MailCheck size={13} />
                 {result.emailStatus?.adminEmail?.sent
-                  ? 'Admin Notified via SMTP'
-                  : 'Admin SMTP Note'}
+                  ? 'Coordination Desk Notified'
+                  : 'Profile Active'}
               </span>
             </div>
             <div className="reg-success-actions">
@@ -264,7 +264,7 @@ export default function RegisterDonor() {
                     {submitting ? (
                       <>
                         <Loader2 size={18} className="spin" />
-                        <span>Saving to MongoDB &amp; Sending SMTP Card...</span>
+                        <span>Completing Registration...</span>
                       </>
                     ) : (
                       <>
@@ -313,9 +313,9 @@ export default function RegisterDonor() {
                 <span>What Happens On Submit</span>
               </div>
               <ul className="side-steps">
-                <li><strong>1.</strong> Validated &amp; stored in MongoDB Atlas <code>donors</code> collection.</li>
-                <li><strong>2.</strong> Branded Donor Card emailed to you via Gmail SMTP.</li>
-                <li><strong>3.</strong> Indexed immediately for AI Emergency Donor Matching.</li>
+                <li><strong>1.</strong> Screened against clinical age, weight, and cooldown criteria.</li>
+                <li><strong>2.</strong> Official Donor Card delivered straight to your email inbox.</li>
+                <li><strong>3.</strong> Instantly discoverable for nearby emergency blood matches.</li>
               </ul>
             </div>
           </aside>

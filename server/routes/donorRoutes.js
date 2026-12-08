@@ -90,7 +90,7 @@ router.post('/', async (req, res) => {
     const emailStatus = await sendDonorRegistrationEmails(donor);
 
     res.status(isUpdate ? 200 : 201).json({
-      message: isUpdate ? 'Donor profile updated in MongoDB' : 'Donor registered in MongoDB',
+      message: isUpdate ? 'Donor Profile Updated Successfully' : 'Registration Completed Successfully!',
       isUpdate,
       donor,
       emailStatus,

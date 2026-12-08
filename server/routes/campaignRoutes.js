@@ -55,7 +55,7 @@ router.post('/:id/register', async (req, res) => {
     const emailStatus = await sendCampaignRegistrationEmail(reg);
 
     res.status(201).json({
-      message: 'Appointment registered in MongoDB',
+      message: 'Appointment confirmed successfully',
       registration: reg,
       campaign: camp,
       emailStatus,

@@ -50,7 +50,7 @@ const donorRegistrationFields = [
     type: 'email',
     required: true,
     placeholder: 'e.g., nilesh@example.com',
-    helperText: 'We will send your verified Donor Card & emergency alerts via SMTP.',
+    helperText: 'We will send your verified Donor Card & emergency alerts by email.',
     section: 'Personal Identity',
     colSpan: 1,
   },

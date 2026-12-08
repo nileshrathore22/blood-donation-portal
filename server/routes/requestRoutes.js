@@ -45,7 +45,7 @@ router.post('/', async (req, res) => {
     const emailStatus = await sendBloodRequestEmails(requestDoc, matchResult.matches);
 
     res.status(201).json({
-      message: 'Blood request saved in MongoDB',
+      message: 'Blood request submitted successfully',
       request: requestDoc,
       aiMatch: matchResult,
       emailStatus,

@@ -73,10 +73,10 @@ export default function DonorDirectory() {
       <div className="container">
         <div className="dir-header">
           <div>
-            <div className="eyebrow">Live MongoDB Donor Registry</div>
+            <div className="eyebrow">Verified Donor Network</div>
             <h1 className="heading-lg">Donor <span className="text-gradient">Directory</span></h1>
             <div className="divider" />
-            <p className="text-muted">Search verified donors persisted in MongoDB by blood group, city, or readiness.</p>
+            <p className="text-muted">Search registered blood donors by blood group, city, or current availability.</p>
           </div>
 
           <div className="dir-right-col">
@@ -163,7 +163,7 @@ export default function DonorDirectory() {
                 <RotateCcw size={15} />
                 <span>Reset</span>
               </button>
-              <button className="btn btn-ghost" onClick={fetchDonors} title="Refresh from MongoDB">
+              <button className="btn btn-ghost" onClick={fetchDonors} title="Refresh donor list">
                 <RefreshCw size={15} />
               </button>
             </div>
