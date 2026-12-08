@@ -47,7 +47,52 @@ function wrapEmailLayout({ title, badge, accentColor = '#e63946', bodyHtml }) {
 }
 
 async function safeSendMail({ to, subject, html, replyTo }) {
-  // Optional HTTPS email API (works on cloud hosts that block raw SMTP ports)
+  // 1. Google Apps Script Gmail Bridge (HTTPS port 443 — sends from your own Gmail on Render Free Tier)
+  if (process.env.GMAIL_WEBHOOK_URL) {
+    try {
+      const resp = await fetch(process.env.GMAIL_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to, subject, html, replyTo }),
+      });
+      if (resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        if (data.ok !== false) {
+          return { sent: true, messageId: data.messageId || 'gmail-webhook-ok' };
+        }
+      }
+    } catch (err) {
+      console.warn('Gmail Webhook fallback:', err.message);
+    }
+  }
+
+  // 2. Brevo HTTP API (HTTPS port 443 — 300 free emails/day)
+  if (process.env.BREVO_API_KEY) {
+    try {
+      const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': process.env.BREVO_API_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          sender: { name: 'BloodConnect Portal', email: process.env.SMTP_USER || process.env.ADMIN_EMAIL },
+          to: [{ email: to }],
+          replyTo: replyTo ? { email: replyTo } : undefined,
+          subject,
+          htmlContent: html,
+        }),
+      });
+      if (resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        return { sent: true, messageId: data.messageId || 'brevo-ok' };
+      }
+    } catch (err) {
+      console.warn('Brevo API fallback:', err.message);
+    }
+  }
+
+  // 3. Resend HTTP API (HTTPS port 443)
   if (process.env.RESEND_API_KEY) {
     try {
       const resp = await fetch('https://api.resend.com/emails', {
